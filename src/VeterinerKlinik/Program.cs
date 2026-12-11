@@ -1,6 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// Veritabani: baglanti cumlesi appsettings.json icindeki "VarsayilanBaglanti"
+var baglanti = builder.Configuration.GetConnectionString("VarsayilanBaglanti")
+    ?? throw new InvalidOperationException("VarsayilanBaglanti bulunamadı.");
+builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlServer(baglanti));
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
