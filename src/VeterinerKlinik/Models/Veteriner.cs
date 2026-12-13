@@ -25,8 +25,9 @@ public class Veteriner
     [StringLength(20)]
     public string? Telefon { get; set; }
 
-    // Identity eklendiginde veterinerin giris yaptigi kullanici hesabi
+    // Veterinerin giris yaptigi kullanici hesabi
     public string? KullaniciId { get; set; }
+    public Kullanici? Kullanici { get; set; }
 
     [Display(Name = "Ad Soyad")]
     public string AdSoyad => $"{Ad} {Soyad}";

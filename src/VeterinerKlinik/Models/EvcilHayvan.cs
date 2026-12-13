@@ -33,9 +33,10 @@ public class EvcilHayvan
     [Display(Name = "Fotoğraf")]
     public string? FotografYolu { get; set; }
 
-    // Hayvan sahibinin (Uye) kullanici id'si. Identity eklendiginde iliski kurulacak.
+    // Hayvan sahibinin (Uye) kullanici id'si
     [Required]
     public string SahipId { get; set; } = string.Empty;
+    public Kullanici? Sahip { get; set; }
 
     public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();

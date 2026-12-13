@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +11,23 @@ var baglanti = builder.Configuration.GetConnectionString("VarsayilanBaglanti")
     ?? throw new InvalidOperationException("VarsayilanBaglanti bulunamadı.");
 builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlServer(baglanti));
 
+// Identity: kullanici girisi ve roller (Admin, Veteriner, Uye)
+builder.Services.AddDefaultIdentity<Kullanici>(options =>
+    {
+        // Odevdeki admin sifresi "sau" oldugu icin sifre kurallari gevsetildi
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<UygulamaDbContext>();
+
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages(); // Identity'nin hazir giris/kayit sayfalari icin
 
 var app = builder.Build();
 
@@ -24,6 +42,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -32,6 +51,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+app.MapRazorPages();
 
+await VeriTohumlayici.TohumlaAsync(app.Services);
 
 app.Run();

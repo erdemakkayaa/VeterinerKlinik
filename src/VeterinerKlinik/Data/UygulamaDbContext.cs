@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Data;
 
 // Veritabani ile uygulama arasindaki kopru. Her DbSet bir tabloya karsilik gelir.
-public class UygulamaDbContext : DbContext
+// IdentityDbContext kullanici, rol ve giris tablolarini (AspNetUsers, AspNetRoles...) da ekler.
+public class UygulamaDbContext : IdentityDbContext<Kullanici>
 {
     public UygulamaDbContext(DbContextOptions<UygulamaDbContext> options) : base(options)
     {
@@ -56,6 +58,19 @@ public class UygulamaDbContext : DbContext
             r.Property(x => x.Durum).HasConversion<string>().HasMaxLength(20);
         });
 
-        modelBuilder.Entity<EvcilHayvan>().HasIndex(h => h.SahipId);
+        // Uye silinince hayvanlari da silinir
+        modelBuilder.Entity<EvcilHayvan>()
+            .HasOne(h => h.Sahip)
+            .WithMany(k => k.EvcilHayvanlar)
+            .HasForeignKey(h => h.SahipId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Veterinerin kullanici hesabi silinirse veteriner kaydi kalir, baglanti kopar
+        modelBuilder.Entity<Veteriner>()
+            .HasOne(v => v.Kullanici)
+            .WithMany()
+            .HasForeignKey(v => v.KullaniciId)
+            .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<Veteriner>().HasIndex(v => v.KullaniciId).IsUnique().HasFilter("[KullaniciId] IS NOT NULL");
     }
 }
