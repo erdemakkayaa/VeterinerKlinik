@@ -1,0 +1,26 @@
+@model VeterinerKlinik.Models.Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<h1>@Model.Ad</h1>
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Aciklama)</dt>
+    <dd class="col-sm-9">@(Model.Aciklama ?? "-")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SureDakika)</dt>
+    <dd class="col-sm-9">@Model.SureDakika</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Ucret)</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+    <dt class="col-sm-3">Veren Hekimler</dt>
+    <dd class="col-sm-9">
+        @if (Model.Veterinerler.Any())
+        {
+            @string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad))
+        }
+        else
+        {
+            <span class="text-muted">Henüz atanmamış</span>
+        }
+    </dd>
+</dl>
+<a asp-action="Index">Listeye dön</a>

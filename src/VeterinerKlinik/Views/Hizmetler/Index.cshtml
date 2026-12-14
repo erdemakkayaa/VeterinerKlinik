@@ -1,0 +1,51 @@
+@model IEnumerable<VeterinerKlinik.Models.Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var admin = User.IsInRole(VeterinerKlinik.Models.Roller.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Hizmetler</h1>
+    @if (admin)
+    {
+        <a asp-action="Create" class="btn btn-primary">Yeni Hizmet</a>
+    }
+</div>
+
+<partial name="_Bildirimler" />
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz hizmet tanımlanmamış.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(m => m.Ad)</th>
+                <th>@Html.DisplayNameFor(m => m.SureDakika)</th>
+                <th>@Html.DisplayNameFor(m => m.Ucret)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.Ad</td>
+                <td>@h.SureDakika</td>
+                <td>@h.Ucret.ToString("N2") ₺</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    @if (admin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
