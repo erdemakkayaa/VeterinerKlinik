@@ -1,0 +1,12 @@
+@model VeterinerKlinik.Models.RandevuDurumu
+@{
+    var renk = Model switch
+    {
+        VeterinerKlinik.Models.RandevuDurumu.Bekliyor => "warning text-dark",
+        VeterinerKlinik.Models.RandevuDurumu.Onaylandi => "primary",
+        VeterinerKlinik.Models.RandevuDurumu.Tamamlandi => "success",
+        VeterinerKlinik.Models.RandevuDurumu.Reddedildi => "danger",
+        _ => "secondary"
+    };
+}
+<span class="badge bg-@renk">@VeterinerKlinik.Services.RandevuServisi.DurumAdi(Model)</span>

@@ -38,6 +38,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Servis katmani: MVC, API ve MCP ayni servisleri kullanir
 builder.Services.AddScoped<ErisimServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 
 builder.Services.AddControllersWithViews();
 

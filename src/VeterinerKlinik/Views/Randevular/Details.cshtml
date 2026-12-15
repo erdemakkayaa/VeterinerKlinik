@@ -1,0 +1,57 @@
+@using VeterinerKlinik.Models
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+}
+
+<partial name="_Bildirimler" />
+
+<h1>Randevu Detayı <partial name="_DurumRozeti" model="Model.Durum" /></h1>
+<dl class="row">
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9"><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a> (@Model.EvcilHayvan?.Tur)</dd>
+    <dt class="col-sm-3">Sahibi</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Sahip?.Ad @Model.EvcilHayvan?.Sahip?.Soyad</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad (@Model.SureDakika dk)</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+    <dt class="col-sm-3">Oluşturulma</dt>
+    <dd class="col-sm-9">@Model.OlusturmaZamani.ToString("dd.MM.yyyy HH:mm")</dd>
+    @if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+    {
+        <dt class="col-sm-3">Muayene Notu</dt>
+        <dd class="col-sm-9" style="white-space:pre-line">@Model.MuayeneNotu</dd>
+    }
+</dl>
+
+<div class="d-flex gap-2 flex-wrap">
+    @if (personel && Model.Durum == RandevuDurumu.Bekliyor)
+    {
+        <form asp-action="Onayla" asp-route-id="@Model.Id"><button class="btn btn-success">Onayla</button></form>
+        <form asp-action="Reddet" asp-route-id="@Model.Id"><button class="btn btn-danger">Reddet</button></form>
+    }
+    @if (Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi)
+    {
+        <form asp-action="IptalEt" asp-route-id="@Model.Id" onsubmit="return confirm('Randevu iptal edilsin mi?');"><button class="btn btn-outline-secondary">İptal Et</button></form>
+    }
+    <a asp-action="Index" class="btn btn-link">Randevulara dön</a>
+</div>
+
+@if (personel && Model.Durum == RandevuDurumu.Onaylandi)
+{
+    <hr />
+    <h2 class="h5">Muayeneyi Tamamla</h2>
+    <form asp-action="Tamamla" asp-route-id="@Model.Id" class="col-md-8">
+        <div class="mb-3">
+            <label for="muayeneNotu" class="form-label">Muayene Notu</label>
+            <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="4" maxlength="2000" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-success">Tamamlandı Olarak Kaydet</button>
+    </form>
+}

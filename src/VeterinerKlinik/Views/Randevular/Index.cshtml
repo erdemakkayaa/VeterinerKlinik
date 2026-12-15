@@ -1,0 +1,53 @@
+@using VeterinerKlinik.Models
+@using VeterinerKlinik.Services
+@model IEnumerable<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    var secili = ViewData["Durum"] as RandevuDurumu?;
+    var alabilir = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Randevular</h1>
+    @if (alabilir)
+    {
+        <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
+    }
+</div>
+
+<partial name="_Bildirimler" />
+
+<div class="btn-group mb-3 flex-wrap">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary @(secili is null ? "active" : "")">Tümü</a>
+    @foreach (var d in Enum.GetValues<RandevuDurumu>())
+    {
+        <a asp-action="Index" asp-route-durum="@d" class="btn btn-sm btn-outline-secondary @(secili == d ? "active" : "")">@RandevuServisi.DurumAdi(d)</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Randevu yok.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Veteriner</th><th>Ücret</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @r.BitisZamani.ToString("HH:mm")</td>
+                <td>@r.EvcilHayvan?.Ad</td>
+                <td>@r.Hizmet?.Ad</td>
+                <td>@r.Veteriner?.AdSoyad</td>
+                <td>@r.Ucret.ToString("N2") ₺</td>
+                <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+                <td class="text-end"><a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

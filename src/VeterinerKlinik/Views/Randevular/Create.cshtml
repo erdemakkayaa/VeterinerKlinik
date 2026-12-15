@@ -1,0 +1,90 @@
+@model VeterinerKlinik.ViewModels.RandevuFormModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h1>Randevu Al</h1>
+<p class="text-muted">Randevu "Bekliyor" durumunda oluşur; veteriner veya Admin onaylar.</p>
+
+@if (!Model.Hayvanlar.Any())
+{
+    <div class="alert alert-info">Randevu almak için önce <a asp-controller="EvcilHayvanlar" asp-action="Create">evcil hayvan ekleyin</a>.</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" id="randevuFormu">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select"><option value="">-- Seçin --</option></select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select"><option value="">-- Seçin --</option></select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tarih" class="form-label"></label>
+                <input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="Tarih" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select"><option value="">-- Seçin --</option></select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Saat" class="form-label"></label>
+                <input asp-for="Saat" type="time" step="900" asp-format="{0:HH:mm}" class="form-control" />
+                <span asp-validation-for="Saat" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+    <div class="col-md-6">
+        <h2 class="h5">Uygun Saatler</h2>
+        <p class="small text-muted">Hizmet ve tarih seçince boş saatler listelenir. Bir saate tıklayınca form dolar.</p>
+        <div id="uygunSaatler" class="d-flex flex-wrap gap-2"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const hizmet = document.getElementById('HizmetId');
+            const tarih = document.getElementById('Tarih');
+            const veteriner = document.getElementById('VeterinerId');
+            const saat = document.getElementById('Saat');
+            const kutu = document.getElementById('uygunSaatler');
+
+            async function yukle() {
+                kutu.textContent = '';
+                if (!hizmet.value || !tarih.value) return;
+                const adres = new URL('@Url.Action("UygunSaatler")', window.location.origin);
+                adres.searchParams.set('hizmetId', hizmet.value);
+                adres.searchParams.set('tarih', tarih.value);
+                const yanit = await fetch(adres);
+                const saatler = await yanit.json();
+                if (saatler.length === 0) {
+                    kutu.innerHTML = '<span class="text-muted">Bu gün için uygun saat yok.</span>';
+                    return;
+                }
+                for (const s of saatler) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn btn-sm btn-outline-success';
+                    b.textContent = s.saat + ' - ' + s.veteriner;
+                    b.addEventListener('click', () => { veteriner.value = s.veterinerId; saat.value = s.saat; });
+                    kutu.appendChild(b);
+                }
+            }
+            hizmet.addEventListener('change', yukle);
+            tarih.addEventListener('change', yukle);
+            yukle();
+        })();
+    </script>
+}
