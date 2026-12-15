@@ -1,0 +1,69 @@
+@using VeterinerKlinik.Models
+@model VeterinerKlinik.ViewModels.MusaitlikFormModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<h1>Müsaitlik Saatleri</h1>
+<p class="lead">@Model.VeterinerAdi</p>
+<p class="text-muted">Hayvan sahipleri yalnızca bu aralıklara randevu alabilir.</p>
+
+<partial name="_Bildirimler" />
+
+<div class="row">
+    <div class="col-md-6">
+        @if (!Model.MevcutSaatler.Any())
+        {
+            <p class="text-muted">Henüz saat tanımlanmamış.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var m in Model.MevcutSaatler)
+                {
+                    <tr>
+                        <td>@GunAdlari.Turkce(m.Gun)</td>
+                        <td>@m.BaslangicSaati.ToString("HH\\:mm")</td>
+                        <td>@m.BitisSaati.ToString("HH\\:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="MusaitlikSil" asp-route-id="@m.Id" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="col-md-6">
+        <h2 class="h5">Yeni Aralık</h2>
+        <form asp-action="MusaitlikEkle">
+            <input type="hidden" asp-for="VeterinerId" />
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Gun" class="form-label"></label>
+                <select asp-for="Gun" class="form-select">
+                    @foreach (var g in GunAdlari.HaftaSirasi)
+                    {
+                        <option value="@g">@GunAdlari.Turkce(g)</option>
+                    }
+                </select>
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label asp-for="BaslangicSaati" class="form-label"></label>
+                    <input asp-for="BaslangicSaati" asp-format="{0:HH:mm}" type="time" class="form-control" />
+                </div>
+                <div class="col mb-3">
+                    <label asp-for="BitisSaati" class="form-label"></label>
+                    <input asp-for="BitisSaati" asp-format="{0:HH:mm}" type="time" class="form-control" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Ekle</button>
+            <a asp-action="Index" class="btn btn-link">Veterinerlere dön</a>
+        </form>
+    </div>
+</div>

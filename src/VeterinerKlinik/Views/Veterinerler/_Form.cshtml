@@ -1,0 +1,45 @@
+@model VeterinerKlinik.ViewModels.VeterinerFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="UzmanlikAlani" class="form-label"></label>
+    <input asp-for="UzmanlikAlani" class="form-control" list="uzmanliklar" placeholder="Örn. Küçük hayvan, Cerrahi" />
+    <datalist id="uzmanliklar">
+        <option value="Küçük Hayvan"></option>
+        <option value="Egzotik Hayvan"></option>
+        <option value="Cerrahi"></option>
+        <option value="Dermatoloji"></option>
+    </datalist>
+    <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" />
+    <span asp-validation-for="Telefon" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label class="form-label">@Html.DisplayNameFor(m => m.SeciliHizmetIdleri)</label>
+    @if (!Model.Hizmetler.Any())
+    {
+        <p class="text-muted">Önce <a asp-controller="Hizmetler" asp-action="Create">hizmet ekleyin</a>.</p>
+    }
+    @foreach (var h in Model.Hizmetler)
+    {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Value" id="hizmet-@h.Value" @(h.Selected ? "checked" : "") />
+            <label class="form-check-label" for="hizmet-@h.Value">@h.Text</label>
+        </div>
+    }
+</div>

@@ -1,0 +1,33 @@
+@model VeterinerKlinik.ViewModels.VeterinerFormModel
+@{
+    ViewData["Title"] = "Yeni Veteriner";
+}
+
+<h1>Yeni Veteriner</h1>
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="Create">
+            <partial name="_Form" model="Model" />
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="fs-6">Giriş hesabı (isteğe bağlı)</legend>
+                <p class="small text-muted">Doldurulursa veteriner bu bilgilerle giriş yapıp kendi randevularını yönetebilir.</p>
+                <div class="mb-3">
+                    <label asp-for="Eposta" class="form-label"></label>
+                    <input asp-for="Eposta" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Eposta" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre" class="text-danger"></span>
+                </div>
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

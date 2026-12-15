@@ -1,0 +1,31 @@
+@using VeterinerKlinik.Models
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+}
+
+<h1>@Model.AdSoyad</h1>
+<dl class="row">
+    <dt class="col-sm-3">Uzmanlık Alanı</dt>
+    <dd class="col-sm-9">@Model.UzmanlikAlani</dd>
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@(Model.Telefon ?? "-")</dd>
+    <dt class="col-sm-3">Hizmetler</dt>
+    <dd class="col-sm-9">@(Model.Hizmetler.Any() ? string.Join(", ", Model.Hizmetler.Select(h => h.Ad)) : "-")</dd>
+</dl>
+
+<h2 class="h5">Çalışma Saatleri</h2>
+@if (!Model.MusaitlikSaatleri.Any())
+{
+    <p class="text-muted">Tanımlanmamış.</p>
+}
+else
+{
+    <ul>
+    @foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => Array.IndexOf(GunAdlari.HaftaSirasi, m.Gun)).ThenBy(m => m.BaslangicSaati))
+    {
+        <li>@GunAdlari.Turkce(m.Gun): @m.BaslangicSaati.ToString("HH\\:mm") - @m.BitisSaati.ToString("HH\\:mm")</li>
+    }
+    </ul>
+}
+<a asp-action="Index">Listeye dön</a>
