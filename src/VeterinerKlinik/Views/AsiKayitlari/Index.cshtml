@@ -1,0 +1,32 @@
+@model IEnumerable<VeterinerKlinik.Models.AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var bugun = (DateOnly)ViewBag.Bugun;
+    var yaklasan = Model.Where(a => a.SonrakiDozTarihi is not null).ToList();
+}
+
+<h1>Aşı Takvimi</h1>
+<p class="text-muted">Sonraki doz tarihi olan aşılar, tarihe göre sıralı.</p>
+
+@if (!yaklasan.Any())
+{
+    <p class="text-muted">Planlanmış aşı yok.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead><tr><th>Hayvan</th><th>Aşı</th><th>Son Yapılan</th><th>Sonraki Doz</th></tr></thead>
+        <tbody>
+        @foreach (var a in yaklasan)
+        {
+            var gecikti = a.SonrakiDozTarihi < bugun;
+            <tr class="@(gecikti ? "table-danger" : "")">
+                <td><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@a.EvcilHayvanId">@a.EvcilHayvan?.Ad</a></td>
+                <td>@a.AsiAdi</td>
+                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                <td>@a.SonrakiDozTarihi!.Value.ToString("dd.MM.yyyy") @(gecikti ? "(gecikti)" : "")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

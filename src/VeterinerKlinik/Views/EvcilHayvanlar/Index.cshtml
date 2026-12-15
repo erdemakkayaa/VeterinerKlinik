@@ -1,0 +1,55 @@
+@using VeterinerKlinik.Models
+@model IEnumerable<EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+    var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var ekleyebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Uye);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>@(personel ? "Evcil Hayvanlar" : "Hayvanlarım")</h1>
+    @if (ekleyebilir)
+    {
+        <a asp-action="Create" class="btn btn-primary">Yeni Hayvan</a>
+    }
+</div>
+
+<partial name="_Bildirimler" />
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="search" name="arama" value="@ViewData["Arama"]" class="form-control" placeholder="Ad, tür@(personel ? " veya sahip" : "") ara" />
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Ara</button></div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Kayıtlı hayvan yok.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col">
+            <div class="card h-100">
+                @if (!string.IsNullOrEmpty(h.FotografYolu))
+                {
+                    <img src="@h.FotografYolu" class="card-img-top" alt="@h.Ad" style="height:180px;object-fit:cover" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@h.Ad</h5>
+                    <p class="card-text mb-1">@h.Tur@(string.IsNullOrEmpty(h.Irk) ? "" : $" / {h.Irk}")</p>
+                    <p class="card-text small text-muted mb-1">@h.Kilo kg, doğum: @h.DogumTarihi.ToString("dd.MM.yyyy")</p>
+                    @if (personel && h.Sahip is not null)
+                    {
+                        <p class="card-text small">Sahibi: @h.Sahip.Ad @h.Sahip.Soyad</p>
+                    }
+                    <a asp-action="Details" asp-route-id="@h.Id" class="stretched-link">Detay</a>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}

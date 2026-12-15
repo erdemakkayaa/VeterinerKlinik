@@ -1,0 +1,22 @@
+@model VeterinerKlinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil Hayvanı Sil";
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+
+<h1>Evcil Hayvanı Sil</h1>
+<p><strong>@Model.Ad</strong> (@Model.Tur)</p>
+
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">Bu hayvana ait @randevuSayisi randevu olduğu için silinemez.</div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Geri dön</a>
+}
+else
+{
+    <p>Bu hayvanı ve tüm aşı kayıtlarını silmek istediğinize emin misiniz?</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id">
+        <button type="submit" class="btn btn-danger">Sil</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+    </form>
+}

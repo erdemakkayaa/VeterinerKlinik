@@ -1,7 +1,10 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +15,7 @@ var baglanti = builder.Configuration.GetConnectionString("VarsayilanBaglanti")
 builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlServer(baglanti));
 
 // Identity: kullanici girisi ve roller (Admin, Veteriner, Uye)
-builder.Services.AddDefaultIdentity<Kullanici>(options =>
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
     {
         // Odevdeki admin sifresi "sau" oldugu icin sifre kurallari gevsetildi
         options.Password.RequiredLength = 3;
@@ -23,11 +26,20 @@ builder.Services.AddDefaultIdentity<Kullanici>(options =>
         options.SignIn.RequireConfirmedAccount = false;
         options.User.RequireUniqueEmail = true;
     })
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<UygulamaDbContext>();
+    .AddEntityFrameworkStores<UygulamaDbContext>()
+    .AddDefaultTokenProviders();
+
+// Turkce giris sayfalarimiz (HesapController)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
+
+// Servis katmani: MVC, API ve MCP ayni servisleri kullanir
+builder.Services.AddScoped<ErisimServisi>();
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages(); // Identity'nin hazir giris/kayit sayfalari icin
 
 var app = builder.Build();
 
@@ -40,6 +52,19 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Turkce kultur; ondalik ayirici nokta (tarayici dogrulamasi ile uyumlu olmasi icin)
+var kultur = new CultureInfo("tr-TR");
+kultur.NumberFormat.NumberDecimalSeparator = ".";
+kultur.NumberFormat.NumberGroupSeparator = ",";
+kultur.NumberFormat.CurrencyDecimalSeparator = ".";
+kultur.NumberFormat.CurrencyGroupSeparator = ",";
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(kultur),
+    SupportedCultures = new[] { kultur },
+    SupportedUICultures = new[] { kultur }
+});
 app.UseRouting();
 
 app.UseAuthentication();
@@ -51,7 +76,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-app.MapRazorPages();
 
 await VeriTohumlayici.TohumlaAsync(app.Services);
 
