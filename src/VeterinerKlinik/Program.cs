@@ -34,13 +34,34 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // API isteklerinde giris sayfasina yonlendirme yerine 401/403 durum kodu don
+    options.Events.OnRedirectToLogin = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api"))
+            baglam.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api"))
+            baglam.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Servis katmani: MVC, API ve MCP ayni servisleri kullanir
 builder.Services.AddScoped<ErisimServisi>();
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<RaporServisi>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    // API'de enum degerleri sayi yerine metin olarak (or. "Bekliyor") yazilir
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 var app = builder.Build();
 

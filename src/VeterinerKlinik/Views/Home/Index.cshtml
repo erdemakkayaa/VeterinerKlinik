@@ -1,8 +1,44 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using VeterinerKlinik.Models
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-5 fw-bold">Veteriner Kliniği</h1>
+    <p class="col-md-8 fs-5">Evcil hayvanlarınızın aşı takvimini takip edin, hizmeti ve hekimi seçerek dakikalar içinde randevu alın.</p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-lg">Üye Ol</a>
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-secondary btn-lg">Giriş Yap</a>
+    }
+    else if (User.IsInRole(Roller.Admin))
+    {
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Admin Paneli</a>
+    }
+    else if (User.IsInRole(Roller.Veteriner))
+    {
+        <a asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor" class="btn btn-primary btn-lg">Onay Bekleyen Randevularım</a>
+    }
+    else
+    {
+        <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary btn-lg">Randevu Al</a>
+        <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hayvanlarım</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <h2 class="h5">Hizmetlerimiz</h2>
+        <p>Muayene, aşı, kısırlaştırma, diş temizliği, tıraş ve bakım. Süre ve ücretler şeffaf.</p>
+        <a asp-controller="Hizmetler" asp-action="Index">Hizmetleri gör</a>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Hekimlerimiz</h2>
+        <p>Küçük hayvan, cerrahi ve dermatoloji alanında uzman veteriner hekimler.</p>
+        <a asp-controller="Veterinerler" asp-action="Index">Hekimleri gör</a>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Aşı Takibi</h2>
+        <p>Geçmiş ve yaklaşan aşılar tek ekranda; geciken dozlar kırmızı ile işaretlenir.</p>
+    </div>
 </div>

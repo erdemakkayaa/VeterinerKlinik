@@ -1,0 +1,90 @@
+@using VeterinerKlinik.Models
+@model VeterinerKlinik.Dtos.CiroRaporuDto
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var bugunku = (List<Randevu>)ViewBag.BugunkuRandevular;
+    var bekleyen = (List<Randevu>)ViewBag.BekleyenRandevular;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Admin Paneli</h1>
+    <a asp-action="Kullanicilar" class="btn btn-outline-secondary">Kullanıcılar</a>
+</div>
+
+<div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+    @foreach (var (baslik, deger, adres) in new[] {
+        ("Üye", (int)ViewBag.UyeSayisi, Url.Action("Kullanicilar")),
+        ("Evcil Hayvan", (int)ViewBag.HayvanSayisi, Url.Action("Index", "EvcilHayvanlar")),
+        ("Veteriner", (int)ViewBag.VeterinerSayisi, Url.Action("Index", "Veterinerler")),
+        ("Hizmet", (int)ViewBag.HizmetSayisi, Url.Action("Index", "Hizmetler")),
+        ("30 gün içinde aşı", (int)ViewBag.YaklasanAsiSayisi, Url.Action("Index", "AsiKayitlari")) })
+    {
+        <div class="col">
+            <a href="@adres" class="card text-decoration-none h-100">
+                <div class="card-body">
+                    <div class="fs-3 fw-bold">@deger</div>
+                    <div class="text-muted">@baslik</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Onay Bekleyen Randevular</h2>
+        @if (!bekleyen.Any())
+        {
+            <p class="text-muted">Bekleyen randevu yok.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+            @foreach (var r in bekleyen)
+            {
+                <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="list-group-item list-group-item-action">
+                    <strong>@r.BaslangicZamani.ToString("dd.MM HH:mm")</strong> @r.EvcilHayvan?.Ad, @r.Hizmet?.Ad <span class="text-muted">(@r.Veteriner?.AdSoyad)</span>
+                </a>
+            }
+            </ul>
+        }
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">Bugünün Onaylı Randevuları</h2>
+        @if (!bugunku.Any())
+        {
+            <p class="text-muted">Bugün onaylı randevu yok.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+            @foreach (var r in bugunku)
+            {
+                <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="list-group-item list-group-item-action">
+                    <strong>@r.BaslangicZamani.ToString("HH:mm")</strong> @r.EvcilHayvan?.Ad, @r.Hizmet?.Ad <span class="text-muted">(@r.Veteriner?.AdSoyad)</span>
+                </a>
+            }
+            </ul>
+        }
+    </div>
+</div>
+
+<h2 class="h5 mt-4">Hizmet Türüne Göre Randevu ve Ciro Raporu</h2>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto"><label class="form-label">Başlangıç</label><input type="date" name="baslangic" value="@ViewData["Baslangic"]" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label">Bitiş</label><input type="date" name="bitis" value="@ViewData["Bitis"]" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Filtrele</button></div>
+</form>
+<table class="table table-sm">
+    <thead><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Ciro</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Hizmetler)
+    {
+        <tr><td>@s.HizmetAdi</td><td class="text-end">@s.RandevuSayisi</td><td class="text-end">@s.TamamlananSayisi</td><td class="text-end">@s.Ciro.ToString("N2") ₺</td></tr>
+    }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold"><td>Toplam</td><td class="text-end">@Model.ToplamRandevu</td><td></td><td class="text-end">@Model.ToplamCiro.ToString("N2") ₺</td></tr>
+    </tfoot>
+</table>
+<p class="small text-muted">Reddedilen ve iptal edilen randevular sayılmaz. Ciro yalnızca tamamlanan randevulardan hesaplanır.</p>

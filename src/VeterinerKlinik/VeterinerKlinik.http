@@ -1,0 +1,42 @@
+# REST API ornek istekleri (Visual Studio / VS Code REST Client ile calistirilabilir)
+# Korumali uc noktalar icin once tarayicida giris yapin; tarayici cerezi kullanilir.
+@adres = https://localhost:7243
+
+### Tum veterinerler
+GET {{adres}}/api/veterinerler
+Accept: application/json
+
+### Uzmanliga gore filtre
+GET {{adres}}/api/veterinerler?uzmanlik=Cerrahi
+
+### Tek veteriner
+GET {{adres}}/api/veterinerler/1
+
+### Belirli tarihte, secilen hizmet icin uygun hekimler
+GET {{adres}}/api/veterinerler/uygun?tarih=2026-12-21&hizmetId=1
+
+### Hatali istek: parametre eksik -> 400
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1
+
+### Hizmetler (ucrete gore filtre)
+GET {{adres}}/api/hizmetler?maksUcret=1000
+
+### Evcil hayvanin asi gecmisi ve yaklasan asilar (giris gerekli)
+GET {{adres}}/api/hayvanlar/1/asilar
+
+### Hizmet turune gore randevu sayisi ve ciro raporu (yalnizca Admin)
+GET {{adres}}/api/raporlar/hizmetler?baslangic=2026-12-01&bitis=2026-12-31
+
+### Randevularim
+GET {{adres}}/api/randevular?durum=Bekliyor
+
+### Randevu olustur -> 201 Created veya 400 (cakisma)
+POST {{adres}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-21T10:00:00"
+}

@@ -1,0 +1,16 @@
+@model List<(VeterinerKlinik.Models.Kullanici Kullanici, IList<string> Roller)>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<h1>Kullanıcılar</h1>
+<table class="table table-striped">
+    <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th></tr></thead>
+    <tbody>
+    @foreach (var (k, roller) in Model)
+    {
+        <tr><td>@k.Ad @k.Soyad</td><td>@k.Email</td><td>@string.Join(", ", roller)</td></tr>
+    }
+    </tbody>
+</table>
+<a asp-action="Index">Panele dön</a>
