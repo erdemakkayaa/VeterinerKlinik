@@ -1,8 +1,10 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
 
@@ -35,10 +37,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 
-    // API isteklerinde giris sayfasina yonlendirme yerine 401/403 durum kodu don
+    // API ve MCP isteklerinde giris sayfasina yonlendirme yerine 401/403 durum kodu don
     options.Events.OnRedirectToLogin = baglam =>
     {
-        if (baglam.Request.Path.StartsWithSegments("/api"))
+        if (baglam.Request.Path.StartsWithSegments("/api") || baglam.Request.Path.StartsWithSegments("/mcp"))
             baglam.Response.StatusCode = StatusCodes.Status401Unauthorized;
         else
             baglam.Response.Redirect(baglam.RedirectUri);
@@ -46,7 +48,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
     options.Events.OnRedirectToAccessDenied = baglam =>
     {
-        if (baglam.Request.Path.StartsWithSegments("/api"))
+        if (baglam.Request.Path.StartsWithSegments("/api") || baglam.Request.Path.StartsWithSegments("/mcp"))
             baglam.Response.StatusCode = StatusCodes.Status403Forbidden;
         else
             baglam.Response.Redirect(baglam.RedirectUri);
@@ -54,10 +56,19 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// MCP istemcileri icin Bearer anahtar dogrulamasi (anahtar /api/token adresinden alinir)
+builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
+
 // Servis katmani: MVC, API ve MCP ayni servisleri kullanir
 builder.Services.AddScoped<ErisimServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<RaporServisi>();
+
+// MCP sunucusu: araclar Mcp/KlinikAraclari.cs icinde; /mcp adresinden Streamable HTTP ile sunulur
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer(o => o.ServerInfo = new() { Name = "veteriner-klinik", Version = "1.0.0" })
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<KlinikAraclari>();
 
 builder.Services.AddControllersWithViews()
     // API'de enum degerleri sayi yerine metin olarak (or. "Bekliyor") yazilir
@@ -98,6 +109,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// MCP uc noktasi: cerez (tarayici) veya Bearer anahtar ile giris yapmis kullanici gerekir
+app.MapMcp("/mcp").RequireAuthorization(new AuthorizationPolicyBuilder(IdentityConstants.ApplicationScheme, IdentityConstants.BearerScheme)
+    .RequireAuthenticatedUser()
+    .Build());
 
 await VeriTohumlayici.TohumlaAsync(app.Services);
 
