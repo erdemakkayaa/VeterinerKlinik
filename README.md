@@ -44,7 +44,7 @@ Uygulama üç parçadan oluşur. Üçü de aynı servis katmanını kullanır:
 | Teknoloji | Kullanım |
 |---|---|
 | ASP.NET Core MVC (.NET 10) | Web uygulaması ve REST API |
-| Entity Framework Core 10 (Code First, Migration) | Veritabanı erişimi, SQL Server (LocalDB) |
+| Entity Framework Core 10 (Code First, Migration) | Veritabanı erişimi: SQL Server LocalDB (Windows), SQLite (macOS/Linux) |
 | LINQ | Filtreleme, gruplama (ciro raporu), uygun saat hesabı |
 | ASP.NET Core Identity | Üyelik, giriş, roller, cookie ve Bearer anahtar doğrulaması |
 | ModelContextProtocol.AspNetCore 2.4.1 | MCP sunucusu (Streamable HTTP) |
@@ -422,7 +422,11 @@ Randevu oluşturulamadı: Ayşe Yılmaz o gün yalnızca 09:00-17:00 saatlerinde
 
 ## 11. Kurulum ve Çalıştırma
 
-**Gereksinimler:** .NET 10 SDK, SQL Server LocalDB (Visual Studio 2022 ile gelir). MCP testi için Node.js gerekir.
+**Gereksinimler:** .NET 10 SDK. MCP testi için Node.js gerekir.
+
+- **Windows:** SQL Server LocalDB kullanılır (Visual Studio 2022 ile gelir).
+- **macOS / Linux:** LocalDB olmadığı için otomatik olarak SQLite kullanılır. Veritabanı `veterinerklinik.db` dosyasında oluşur, ek kurulum gerekmez.
+- Seçimi zorlamak için `appsettings.json` dosyasına `"VeritabaniSaglayici": "Sqlite"` veya `"SqlServer"` eklenebilir.
 
 ```bash
 git clone https://github.com/erdemakkayaa/VeterinerKlinik.git
