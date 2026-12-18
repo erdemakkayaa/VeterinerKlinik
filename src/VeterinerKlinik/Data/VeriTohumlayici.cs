@@ -18,7 +18,12 @@ public static class VeriTohumlayici
         var rolYoneticisi = kapsam.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var kullaniciYoneticisi = kapsam.ServiceProvider.GetRequiredService<UserManager<Kullanici>>();
 
-        await db.Database.MigrateAsync();
+        // SQL Server: migration'lar uygulanir. SQLite (Mac/Linux): migration'lar SQL Server'a ozel
+        // oldugu icin tablolar modelden dogrudan olusturulur.
+        if (db.Database.IsSqlite())
+            await db.Database.EnsureCreatedAsync();
+        else
+            await db.Database.MigrateAsync();
 
         foreach (var rol in new[] { Roller.Admin, Roller.Veteriner, Roller.Uye })
         {

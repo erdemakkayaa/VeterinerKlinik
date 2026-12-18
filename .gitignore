@@ -483,3 +483,8 @@ $RECYCLE.BIN/
 
 # Kullanicinin yukledigi hayvan fotograflari
 src/VeterinerKlinik/wwwroot/uploads/
+
+# SQLite veritabani dosyasi (Mac/Linux)
+*.db
+*.db-shm
+*.db-wal

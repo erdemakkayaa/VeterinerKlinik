@@ -12,9 +12,21 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Veritabani: baglanti cumlesi appsettings.json icindeki "VarsayilanBaglanti"
-var baglanti = builder.Configuration.GetConnectionString("VarsayilanBaglanti")
-    ?? throw new InvalidOperationException("VarsayilanBaglanti bulunamadı.");
-builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlServer(baglanti));
+// Windows'ta SQL Server LocalDB, macOS/Linux'ta (LocalDB olmadigi icin) SQLite dosyasi kullanilir.
+// Istenirse appsettings.json'daki "VeritabaniSaglayici" ayari ile secim zorlanabilir ("SqlServer" / "Sqlite").
+var saglayici = builder.Configuration["VeritabaniSaglayici"];
+var sqliteKullan = saglayici == "Sqlite" || (string.IsNullOrEmpty(saglayici) && !OperatingSystem.IsWindows());
+if (sqliteKullan)
+{
+    var sqliteBaglanti = builder.Configuration.GetConnectionString("SqliteBaglanti") ?? "Data Source=veterinerklinik.db";
+    builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlite(sqliteBaglanti));
+}
+else
+{
+    var baglanti = builder.Configuration.GetConnectionString("VarsayilanBaglanti")
+        ?? throw new InvalidOperationException("VarsayilanBaglanti bulunamadı.");
+    builder.Services.AddDbContext<UygulamaDbContext>(options => options.UseSqlServer(baglanti));
+}
 
 // Identity: kullanici girisi ve roller (Admin, Veteriner, Uye)
 builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
