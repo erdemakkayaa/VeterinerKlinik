@@ -214,7 +214,7 @@ Randevu formunda hizmet ve tarih seçilince, `UygunSaatlerAsync` ile hesaplanan 
 
 ## 7. Ekran Görüntüleri
 
-> Görüntüler `docs/ekran-goruntuleri/` klasöründedir.
+> Görüntüler uygulama macOS üzerinde (SQLite ile) örnek verilerle çalıştırılarak alınmıştır.
 
 | Ana sayfa | Admin paneli |
 |---|---|
@@ -228,9 +228,9 @@ Randevu formunda hizmet ve tarih seçilince, `UygunSaatlerAsync` ile hesaplanan 
 |---|---|
 | ![Randevu al](docs/ekran-goruntuleri/05-randevu-al.png) | ![Çakışma](docs/ekran-goruntuleri/06-cakisma-uyarisi.png) |
 
-| REST API çıktısı |
-|---|
-| ![API](docs/ekran-goruntuleri/07-api-veterinerler.png) |
+| REST API çıktısı (`/api/veterinerler`) | MCP Inspector: `asi_takvimi` |
+|---|---|
+| ![API](docs/ekran-goruntuleri/07-api-veterinerler.png) | ![MCP](docs/ekran-goruntuleri/08-mcp-inspector.png) |
 
 ## 8. REST API
 
